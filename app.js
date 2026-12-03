@@ -10,7 +10,6 @@ const state = {
   xp: 0,
   level: 1,
   selectedCharacter: 'default',
-  characters: ['default', 'neon', 'dragon', 'ghost'],
   adminMode: false,
 };
 
@@ -29,7 +28,6 @@ const GIFTS = [
   { id: 11, emoji: '💎', name: 'Gem',        rarity: 'legendary', price: 100 },
 ];
 
-// Персонажи и их разблокировка
 const CHARACTERS = [
   { id: 'default', emoji: '👤', name: 'Новичок',   levelReq: 1  },
   { id: 'neon',    emoji: '🦾', name: 'Неон',      levelReq: 3  },
@@ -54,6 +52,8 @@ const modalRarity = $('modalRarity');
 const giftGrid = $('giftGrid');
 const collectionGrid = $('collectionGrid');
 const collectionCount = $('collectionCount');
+const playerLevelEl = $('playerLevel');
+const playerXPEl = $('playerXP');
 
 // ========== TELEGRAM ==========
 const tg = window.Telegram?.WebApp;
@@ -70,11 +70,12 @@ document.querySelectorAll('.tab').forEach((tab) => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     tab.classList.add('active');
-    $(`tab-${tab.dataset.tab}`).classList.add('active');
+    const content = $(`tab-${tab.dataset.tab}`);
+    if (content) content.classList.add('active');
   });
 });
 
-// ========== SAVE / LOAD (с try/catch) ==========
+// ========== SAVE / LOAD ==========
 function saveState() {
   try {
     localStorage.setItem('lucky_crash', JSON.stringify({
@@ -94,8 +95,8 @@ function loadState() {
     const data = JSON.parse(localStorage.getItem('lucky_crash') || '{}');
     if (typeof data.balance === 'number' && data.balance >= 0) state.balance = data.balance;
     if (Array.isArray(data.ownedGifts)) state.ownedGifts = new Set(data.ownedGifts);
-    if (typeof data.xp === 'number') state.xp = data.xp;
-    if (typeof data.level === 'number') state.level = data.level;
+    if (typeof data.xp === 'number' && data.xp >= 0) state.xp = data.xp;
+    if (typeof data.level === 'number' && data.level >= 1) state.level = data.level;
     if (data.selectedCharacter && CHARACTERS.some(c => c.id === data.selectedCharacter)) {
       state.selectedCharacter = data.selectedCharacter;
     }
@@ -107,6 +108,11 @@ function xpForLevel(level) {
   return Math.floor(100 * Math.pow(1.4, level - 1));
 }
 
+function updatePlayerStats() {
+  if (playerLevelEl) playerLevelEl.textContent = state.level;
+  if (playerXPEl) playerXPEl.textContent = `${state.xp} / ${xpForLevel(state.level)}`;
+}
+
 function addXP(amount) {
   state.xp += amount;
   let leveledUp = false;
@@ -115,15 +121,16 @@ function addXP(amount) {
     state.level++;
     leveledUp = true;
   }
+  updatePlayerStats();
   if (leveledUp) {
     showLevelUpModal();
+    renderCharacters(); // обновить список персонажей
   }
   updateBalance();
 }
 
 function showLevelUpModal() {
   toast(`🎉 Уровень ${state.level}!`, false);
-  // разблокировка персонажа
   const unlocked = CHARACTERS.find(c => c.levelReq === state.level);
   if (unlocked) {
     setTimeout(() => toast(`🔓 Открыт персонаж: ${unlocked.emoji} ${unlocked.name}`), 800);
@@ -171,7 +178,7 @@ betInput.addEventListener('change', () => {
   betInput.value = v;
 });
 
-// ========== CRASH GAME (с защитой от багов) ==========
+// ========== CRASH GAME ==========
 let animFrame = null;
 let startTime = 0;
 let lastMultiplier = 1.0;
@@ -192,6 +199,7 @@ function resetCanvas() {
 function drawGraph(progress, multiplier, crashed) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return;
   ctx.clearRect(0, 0, w, h);
 
   ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
@@ -204,10 +212,11 @@ function drawGraph(progress, multiplier, crashed) {
   const points = [];
   const steps = 60;
   const maxMult = Math.max(multiplier, 2);
+  const safeProgress = Math.max(progress, 0.05);
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * Math.min(progress, 1);
     const m = 1 + (multiplier - 1) * Math.pow(t, 2);
-    const x = (t / Math.max(progress, 0.01)) * (w * 0.85) + w * 0.075;
+    const x = (t / safeProgress) * (w * 0.85) + w * 0.075;
     const y = Math.max(h - ((m - 1) / (maxMult - 1)) * (h * 0.8) - h * 0.1, h * 0.1);
     points.push({ x, y });
   }
@@ -288,7 +297,7 @@ function animateCrash() {
 
 function crash() {
   cancelAnimationFrame(animFrame);
-  state.gameState = 'crashed';
+  state.gameState = 'idle';
   state.multiplier = state.crashPoint;
   multiplierEl.textContent = state.multiplier.toFixed(2) + 'x';
   multiplierEl.classList.add('crashed');
@@ -297,7 +306,6 @@ function crash() {
   crashActionBtn.textContent = 'СТАРТ';
   crashActionBtn.classList.remove('cashout');
   crashActionBtn.disabled = true;
-  state.gameState = 'idle';
   state.bet = Math.min(state.bet, state.balance);
   betInput.value = state.bet;
   setTimeout(() => {
@@ -320,7 +328,6 @@ function cashout() {
   state.balance += win;
   updateBalance();
 
-  // XP за выигрыш
   const xpGain = Math.floor(win / 10);
   if (xpGain > 0) addXP(xpGain);
 
@@ -333,7 +340,6 @@ function cashout() {
   state.bet = Math.min(state.bet, state.balance);
   betInput.value = state.bet;
 
-  // конфетти-эффект
   if (tg) tg.HapticFeedback?.notificationOccurred('success');
 
   setTimeout(() => {
@@ -371,6 +377,7 @@ function renderGifts() {
 }
 
 function buyGift(gift) {
+  // Цена в звёздах, но вычитаем из фишек (демо-логика)
   if (gift.price > state.balance) { toast('Недостаточно фишек', true); return; }
   state.balance -= gift.price;
   updateBalance();
@@ -416,7 +423,7 @@ function renderCollection() {
 
 // ========== CHARACTERS TAB ==========
 function renderCharacters() {
-  const container = document.getElementById('characterGrid');
+  const container = $('characterGrid');
   if (!container) return;
   container.innerHTML = '';
   CHARACTERS.forEach((c) => {
@@ -443,13 +450,6 @@ function renderCharacters() {
 }
 
 // ========== ADMIN PANEL (демо) ==========
-function toggleAdmin() {
-  state.adminMode = !state.adminMode;
-  const panel = document.getElementById('adminPanel');
-  if (panel) panel.style.display = state.adminMode ? 'block' : 'none';
-  if (state.adminMode) toast('🔧 Админ-режим (демо)');
-}
-
 function adminAddChips() {
   state.balance += 10000;
   updateBalance();
@@ -460,18 +460,32 @@ function adminReset() {
   state.balance = 1000;
   state.xp = 0;
   state.level = 1;
+  state.bet = 100;
   state.ownedGifts = new Set();
   state.selectedCharacter = 'default';
+  state.gameState = 'idle';
+  cancelAnimationFrame(animFrame);
+  betInput.value = state.bet;
   updateBalance();
+  updatePlayerStats();
   renderGifts();
   renderCollection();
   renderCharacters();
+  crashActionBtn.disabled = false;
+  crashActionBtn.textContent = 'СТАРТ';
+  crashActionBtn.classList.remove('cashout');
+  multiplierEl.textContent = '1.00x';
+  multiplierEl.classList.remove('crashed');
+  resetCanvas();
+  drawGraph(0, 1, false);
+  crashStatusEl.textContent = 'Сделайте ставку';
   toast('Сброс выполнен');
 }
 
 // ========== INIT ==========
 loadState();
 updateBalance();
+updatePlayerStats();
 renderGifts();
 renderCollection();
 renderCharacters();
