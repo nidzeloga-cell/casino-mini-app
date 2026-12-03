@@ -9,7 +9,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- Header -->
     <header class="header">
       <div class="logo">LUC<span>KY</span></div>
       <div class="balance">
@@ -18,21 +17,20 @@
       </div>
     </header>
 
-    <!-- Tabs -->
     <nav class="tabs">
       <button class="tab active" data-tab="crash">Краш</button>
       <button class="tab" data-tab="gifts">Подарки</button>
       <button class="tab" data-tab="collection">Коллекция</button>
+      <button class="tab" data-tab="characters">Персонажи</button>
+      <button class="tab" data-tab="admin">⚙️</button>
     </nav>
 
-    <!-- Crash Game -->
     <section id="tab-crash" class="tab-content active">
       <div class="crash-screen">
         <canvas id="crashCanvas"></canvas>
         <div class="multiplier" id="multiplier">1.00x</div>
         <div class="crash-status" id="crashStatus">Сделайте ставку</div>
       </div>
-
       <div class="crash-controls">
         <div class="bet-row">
           <label>Ставка</label>
@@ -52,24 +50,35 @@
       </div>
     </section>
 
-    <!-- Gifts (NFT-like) -->
     <section id="tab-gifts" class="tab-content">
-      <h2 class="section-title">NFT-Подарки</h2>
-      <p class="section-sub">Косметические карточки. Не блокчейн, не деньги.</p>
+      <h2 class="section-title">Telegram-Подарки (стиль)</h2>
+      <p class="section-sub">Косметика. Не реальные NFT, не блокчейн.</p>
       <div class="gift-grid" id="giftGrid"></div>
     </section>
 
-    <!-- Collection -->
     <section id="tab-collection" class="tab-content">
       <h2 class="section-title">Моя коллекция</h2>
-      <p class="section-sub" id="collectionCount">0 / 12 собрано</p>
+      <p class="section-sub" id="collectionCount">0 / 11 собрано</p>
       <div class="gift-grid" id="collectionGrid"></div>
     </section>
 
-    <!-- Toast -->
+    <section id="tab-characters" class="tab-content">
+      <h2 class="section-title">Персонажи</h2>
+      <p class="section-sub">Уровень: <span id="playerLevel">1</span> · XP: <span id="playerXP">0</span></p>
+      <div class="gift-grid" id="characterGrid"></div>
+    </section>
+
+    <section id="tab-admin" class="tab-content">
+      <h2 class="section-title">Админ-панель (демо)</h2>
+      <p class="section-sub" style="color:var(--danger);">Это демо. В реальном проекте нужен сервер.</p>
+      <div id="adminPanel" style="display:block;">
+        <button class="btn-primary" onclick="adminAddChips()" style="margin-bottom:12px;">+10 000 фишек</button>
+        <button class="btn-primary" onclick="adminReset()" style="background:linear-gradient(135deg,#ff3355,#aa0044);">Сбросить всё</button>
+      </div>
+    </section>
+
     <div id="toast" class="toast"></div>
 
-    <!-- Modal for gift opening -->
     <div id="modal" class="modal hidden">
       <div class="modal-content">
         <div class="modal-card" id="modalCard"></div>
@@ -79,7 +88,6 @@
       </div>
     </div>
   </div>
-
   <script src="app.js"></script>
 </body>
 </html>
