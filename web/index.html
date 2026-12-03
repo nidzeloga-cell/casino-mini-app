@@ -1,0 +1,39 @@
+<!-- Админ-панель (скрытая) -->
+<div id="adminOverlay" class="modal hidden">
+    <div class="modal-content" style="max-width:360px;">
+        <h3 style="margin-bottom:16px;">🔧 Админ-панель</h3>
+
+        <div id="adminLogin">
+            <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Введите пароль</p>
+            <input id="adminPassword" type="password" placeholder="Пароль"
+                   style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(0,240,255,0.3);
+                    background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px;outline:none;" />
+            <button id="adminLoginBtn" class="btn-primary" style="margin-bottom:8px;">Войти</button>
+            <button id="adminCancelBtn" class="btn-primary"
+                    style="background:linear-gradient(135deg,#555,#333);">
+                Отмена
+            </button>
+        </div>
+
+        <div id="adminPanel" style="display:none;">
+            <p style="color:var(--muted);font-size:12px;margin-bottom:12px;">
+                Баланс: <span id="adminBalance">0</span> 🪙 ·
+                Уровень: <span id="adminLevel">1</span> ·
+                Подарков: <span id="adminGifts">0</span>
+            </p>
+
+            <button class="btn-primary" id="adminAddChips" style="margin-bottom:8px;">+10 000 фишек</button>
+            <button class="btn-primary" id="adminAddXP" style="margin-bottom:8px;">+1 000 XP</button>
+            <button class="btn-primary" id="adminUnlockChars" style="margin-bottom:8px;">Разблокировать всех персонажей</button>
+            <button class="btn-primary" id="adminGiveGifts" style="margin-bottom:8px;">Выдать все подарки</button>
+            <button class="btn-primary" id="adminReset" style="margin-bottom:8px;
+              background:linear-gradient(135deg,#ff3355,#aa0044);">
+                Сбросить всё
+            </button>
+            <button class="btn-primary" id="adminClose"
+                    style="background:linear-gradient(135deg,#555,#333);">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>

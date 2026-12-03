@@ -1,39 +1,83 @@
-<!-- Админ-панель (скрытая) -->
-<div id="adminOverlay" class="modal hidden">
-    <div class="modal-content" style="max-width:360px;">
-        <h3 style="margin-bottom:16px;">🔧 Админ-панель</h3>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Lucky — Demo Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="logo">LUC<span>KY</span></div>
+            <div class="balance">
+                <span class="coin">🪙</span>
+                <span id="balance">1000</span>
+            </div>
+        </header>
 
-        <div id="adminLogin">
-            <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Введите пароль</p>
-            <input id="adminPassword" type="password" placeholder="Пароль"
-                   style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(0,240,255,0.3);
-                    background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px;outline:none;" />
-            <button id="adminLoginBtn" class="btn-primary" style="margin-bottom:8px;">Войти</button>
-            <button id="adminCancelBtn" class="btn-primary"
-                    style="background:linear-gradient(135deg,#555,#333);">
-                Отмена
-            </button>
-        </div>
+        <nav class="tabs">
+            <button class="tab active" data-tab="crash">Краш</button>
+            <button class="tab" data-tab="gifts">Подарки</button>
+            <button class="tab" data-tab="collection">Коллекция</button>
+            <button class="tab" data-tab="characters">Персонажи</button>
+        </nav>
 
-        <div id="adminPanel" style="display:none;">
-            <p style="color:var(--muted);font-size:12px;margin-bottom:12px;">
-                Баланс: <span id="adminBalance">0</span> 🪙 ·
-                Уровень: <span id="adminLevel">1</span> ·
-                Подарков: <span id="adminGifts">0</span>
-            </p>
+        <section id="tab-crash" class="tab-content active">
+            <div class="crash-screen">
+                <canvas id="crashCanvas"></canvas>
+                <div class="multiplier" id="multiplier">1.00x</div>
+                <div class="crash-status" id="crashStatus">Сделайте ставку</div>
+            </div>
+            <div class="crash-controls">
+                <div class="bet-row">
+                    <label>Ставка</label>
+                    <div class="bet-input">
+                        <button id="betMinus">−</button>
+                        <input id="betAmount" type="number" value="100" min="10" step="10" />
+                        <button id="betPlus">+</button>
+                    </div>
+                </div>
+                <div class="quick-bets">
+                    <button data-bet="50">50</button>
+                    <button data-bet="100">100</button>
+                    <button data-bet="500">500</button>
+                    <button data-bet="1000">1000</button>
+                </div>
+                <button id="crashAction" class="btn-primary">СТАРТ</button>
+            </div>
+        </section>
 
-            <button class="btn-primary" id="adminAddChips" style="margin-bottom:8px;">+10 000 фишек</button>
-            <button class="btn-primary" id="adminAddXP" style="margin-bottom:8px;">+1 000 XP</button>
-            <button class="btn-primary" id="adminUnlockChars" style="margin-bottom:8px;">Разблокировать всех персонажей</button>
-            <button class="btn-primary" id="adminGiveGifts" style="margin-bottom:8px;">Выдать все подарки</button>
-            <button class="btn-primary" id="adminReset" style="margin-bottom:8px;
-              background:linear-gradient(135deg,#ff3355,#aa0044);">
-                Сбросить всё
-            </button>
-            <button class="btn-primary" id="adminClose"
-                    style="background:linear-gradient(135deg,#555,#333);">
-                Закрыть
-            </button>
+        <section id="tab-gifts" class="tab-content">
+            <h2 class="section-title">Telegram-Подарки (стиль)</h2>
+            <p class="section-sub">Косметика. Не реальные NFT, не блокчейн.</p>
+            <div class="gift-grid" id="giftGrid"></div>
+        </section>
+
+        <section id="tab-collection" class="tab-content">
+            <h2 class="section-title">Моя коллекция</h2>
+            <p class="section-sub" id="collectionCount">0 / 11 собрано</p>
+            <div class="gift-grid" id="collectionGrid"></div>
+        </section>
+
+        <section id="tab-characters" class="tab-content">
+            <h2 class="section-title">Персонажи</h2>
+            <p class="section-sub">Уровень: <span id="playerLevel">1</span> · XP: <span id="playerXP">0</span></p>
+            <div class="gift-grid" id="characterGrid"></div>
+        </section>
+
+        <div id="toast" class="toast"></div>
+
+        <div id="modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-card" id="modalCard"></div>
+                <h3 id="modalTitle"></h3>
+                <p id="modalRarity"></p>
+                <button id="modalClose" class="btn-primary">Забрать</button>
+            </div>
         </div>
     </div>
-</div>
+    <script src="app.js"></script>
+</body>
+</html>
