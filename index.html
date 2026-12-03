@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Crash — Demo Casino</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">NEON<span>CRASH</span></div>
+      <div class="balance">
+        <span class="coin">🪙</span>
+        <span id="balance">1000</span>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="crash">Краш</button>
+      <button class="tab" data-tab="gifts">Подарки</button>
+      <button class="tab" data-tab="collection">Коллекция</button>
+    </nav>
+
+    <!-- Crash Game -->
+    <section id="tab-crash" class="tab-content active">
+      <div class="crash-screen">
+        <canvas id="crashCanvas"></canvas>
+        <div class="multiplier" id="multiplier">1.00x</div>
+        <div class="crash-status" id="crashStatus">Сделайте ставку</div>
+      </div>
+
+      <div class="crash-controls">
+        <div class="bet-row">
+          <label>Ставка</label>
+          <div class="bet-input">
+            <button id="betMinus">−</button>
+            <input id="betAmount" type="number" value="100" min="10" step="10" />
+            <button id="betPlus">+</button>
+          </div>
+        </div>
+        <div class="quick-bets">
+          <button data-bet="50">50</button>
+          <button data-bet="100">100</button>
+          <button data-bet="500">500</button>
+          <button data-bet="1000">1000</button>
+        </div>
+        <button id="crashAction" class="btn-primary">СТАРТ</button>
+      </div>
+    </section>
+
+    <!-- Gifts (NFT-like) -->
+    <section id="tab-gifts" class="tab-content">
+      <h2 class="section-title">NFT-Подарки</h2>
+      <p class="section-sub">Косметические карточки. Не блокчейн, не деньги.</p>
+      <div class="gift-grid" id="giftGrid"></div>
+    </section>
+
+    <!-- Collection -->
+    <section id="tab-collection" class="tab-content">
+      <h2 class="section-title">Моя коллекция</h2>
+      <p class="section-sub" id="collectionCount">0 / 12 собрано</p>
+      <div class="gift-grid" id="collectionGrid"></div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal for gift opening -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-card" id="modalCard"></div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalRarity"></p>
+        <button id="modalClose" class="btn-primary">Забрать</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
