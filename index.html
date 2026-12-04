@@ -21,11 +21,14 @@
             </div>
         </header>
 
-        <nav class="tabs">
+        <nav class="tabs" style="flex-wrap: wrap;">
             <button class="tab active" data-tab="crash">Краш</button>
             <button class="tab" data-tab="gifts">Подарки</button>
             <button class="tab" data-tab="collection">Коллекция</button>
             <button class="tab" data-tab="characters">Персонажи</button>
+            <button class="tab" data-tab="bonus">Бонусы</button>
+            <button class="tab" data-tab="tasks">Задания</button>
+            <button class="tab" data-tab="top">Топ</button>
         </nav>
 
         <section id="tab-crash" class="tab-content active">
@@ -35,7 +38,6 @@
                 <div class="crash-status" id="crashStatus">Сделайте ставку</div>
             </div>
 
-            <!-- Блок онлайн-ленты -->
             <div class="online-feed-container">
                 <h3 style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Онлайн-события</h3>
                 <div id="onlineFeed" class="online-feed">
@@ -78,6 +80,33 @@
             <h2 class="section-title">Персонажи</h2>
             <p class="section-sub">Уровень: <span id="playerLevel">1</span> · XP: <span id="playerXP">0</span></p>
             <div class="gift-grid" id="characterGrid"></div>
+        </section>
+
+        <section id="tab-bonus" class="tab-content">
+            <h2 class="section-title">Ежедневный бонус</h2>
+            <p class="section-sub">День <span id="streakDay">1</span> · Стрик: <span id="streakCount">0</span> дней</p>
+            <div class="gift-grid" id="dailyBonusGrid" style="grid-template-columns: repeat(4, 1fr);"></div>
+
+            <div style="margin-top: 24px; text-align: center;">
+                <h3 class="section-title">Сундук</h3>
+                <p class="section-sub" id="chestTimer">Доступен!</p>
+                <button class="btn-primary" id="chestBtn" style="width: 200px; margin: 0 auto;">Открыть 🎁</button>
+            </div>
+        </section>
+
+        <section id="tab-tasks" class="tab-content">
+            <h2 class="section-title">Ежедневные задания</h2>
+            <p class="section-sub">Обновляются каждые 24 часа</p>
+            <div class="gift-grid" id="tasksGrid" style="grid-template-columns: 1fr;"></div>
+
+            <h2 class="section-title" style="margin-top: 24px;">Достижения</h2>
+            <div class="gift-grid" id="achievementsGrid" style="grid-template-columns: 1fr;"></div>
+        </section>
+
+        <section id="tab-top" class="tab-content">
+            <h2 class="section-title">Топ игроков</h2>
+            <p class="section-sub">Глобальный рейтинг по балансу</p>
+            <div class="gift-grid" id="topGrid" style="grid-template-columns: 1fr;"></div>
         </section>
 
         <div id="toast" class="toast"></div>
