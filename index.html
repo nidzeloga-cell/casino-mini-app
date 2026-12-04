@@ -6,6 +6,10 @@
     <title>Lucky — Demo Casino</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 </head>
 <body>
     <div id="app">
@@ -30,6 +34,15 @@
                 <div class="multiplier" id="multiplier">1.00x</div>
                 <div class="crash-status" id="crashStatus">Сделайте ставку</div>
             </div>
+
+            <!-- Блок онлайн-ленты -->
+            <div class="online-feed-container">
+                <h3 style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Онлайн-события</h3>
+                <div id="onlineFeed" class="online-feed">
+                    <div class="online-event">Ожидание других игроков...</div>
+                </div>
+            </div>
+
             <div class="crash-controls">
                 <div class="bet-row">
                     <label>Ставка</label>

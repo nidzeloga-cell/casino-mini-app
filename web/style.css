@@ -188,6 +188,37 @@ body {
     white-space: nowrap;
 }
 
+/* Online feed */
+.online-feed-container {
+    margin-top: 16px;
+    background: var(--bg-2);
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.online-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.online-event {
+    font-size: 12px;
+    color: var(--text);
+    padding: 6px 10px;
+    background: var(--bg);
+    border-radius: 8px;
+    animation: fadeIn 0.3s;
+    border-left: 3px solid var(--accent);
+}
+
+    .online-event:nth-child(even) {
+        border-left-color: var(--accent-2);
+    }
+
 /* Crash controls */
 .crash-controls {
     margin-top: 16px;
