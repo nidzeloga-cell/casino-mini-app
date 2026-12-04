@@ -47,7 +47,6 @@ body {
     letter-spacing: 1px;
     color: var(--accent);
     text-shadow: 0 0 12px var(--accent);
-    cursor: pointer;
 }
 
     .logo span {
