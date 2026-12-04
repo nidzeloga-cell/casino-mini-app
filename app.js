@@ -351,4 +351,109 @@ function cashout() {
 crashActionBtn.addEventListener('click', () => {
   if (crashActionBtn.disabled) return;
   if (state.gameState === 'running') cashout();
-  else
+  else startCrash();
+});
+
+// ========== GIFTS ==========
+function renderGifts() {
+  giftGrid.innerHTML = '';
+  GIFTS.forEach((g) => {
+    const owned = state.ownedGifts.has(g.id);
+    const div = document.createElement('div');
+    div.className = `gift-card rarity-${g.rarity} ${owned ? 'owned' : ''}`;
+    div.innerHTML = `
+      <span class="gift-emoji">${g.emoji}</span>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-price">${owned ? 'В коллекции' : `⭐ ${g.price}`}</div>
+    `;
+    if (!owned) div.addEventListener('click', () => buyGift(g));
+    giftGrid.appendChild(div);
+  });
+}
+
+function buyGift(gift) {
+  if (gift.price > state.balance) { toast('Недостаточно фишек', true); return; }
+  state.balance -= gift.price;
+  updateBalance();
+  state.ownedGifts.add(gift.id);
+  saveState();
+  showGiftModal(gift);
+  renderGifts();
+  renderCollection();
+}
+
+function showGiftModal(gift) {
+  const rarityLabels = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+  modalCard.textContent = gift.emoji;
+  modalCard.style.borderColor = gift.rarity === 'legendary' ? '#ffd700' : '#00f0ff';
+  modalTitle.textContent = gift.name;
+  modalRarity.textContent = rarityLabels[gift.rarity];
+  modal.classList.remove('hidden');
+  if (tg) tg.HapticFeedback?.notificationOccurred('success');
+}
+
+$('modalClose').addEventListener('click', () => modal.classList.add('hidden'));
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+function renderCollection() {
+  collectionGrid.innerHTML = '';
+  const owned = GIFTS.filter(g => state.ownedGifts.has(g.id));
+  collectionCount.textContent = `${owned.length} / ${GIFTS.length} собрано`;
+  if (owned.length === 0) {
+    collectionGrid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:32px 0;">Коллекция пуста.</p>';
+    return;
+  }
+  owned.forEach((g) => {
+    const div = document.createElement('div');
+    div.className = `gift-card rarity-${g.rarity}`;
+    div.innerHTML = `
+      <span class="gift-emoji">${g.emoji}</span>
+      <div class="gift-name">${g.name}</div>
+      <div class="gift-price">${g.rarity}</div>
+    `;
+    collectionGrid.appendChild(div);
+  });
+}
+
+// ========== CHARACTERS TAB ==========
+function renderCharacters() {
+  const container = $('characterGrid');
+  if (!container) return;
+  container.innerHTML = '';
+  CHARACTERS.forEach((c) => {
+    const unlocked = state.level >= c.levelReq;
+    const selected = state.selectedCharacter === c.id;
+    const div = document.createElement('div');
+    div.className = `gift-card rarity-${unlocked ? 'rare' : 'common'} ${selected ? 'owned' : ''}`;
+    div.style.opacity = unlocked ? '1' : '0.4';
+    div.innerHTML = `
+      <span class="gift-emoji">${c.emoji}</span>
+      <div class="gift-name">${c.name}</div>
+      <div class="gift-price">${unlocked ? (selected ? 'Выбран' : 'Выбрать') : `Ур. ${c.levelReq}`}</div>
+    `;
+    if (unlocked && !selected) {
+      div.addEventListener('click', () => {
+        state.selectedCharacter = c.id;
+        saveState();
+        renderCharacters();
+        toast(`Выбран ${c.name}`);
+      });
+    }
+    container.appendChild(div);
+  });
+}
+
+// ========== INIT ==========
+loadState();
+updateBalance();
+updatePlayerStats();
+renderGifts();
+renderCollection();
+renderCharacters();
+resetCanvas();
+drawGraph(0, 1, false);
+
+window.addEventListener('resize', () => {
+  resetCanvas();
+  drawGraph(0, lastMultiplier, false);
+});
