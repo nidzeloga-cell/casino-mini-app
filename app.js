@@ -10,10 +10,8 @@ const state = {
   xp: 0,
   level: 1,
   selectedCharacter: 'default',
-  adminMode: false,
 };
 
-// 11 подарков в стиле Telegram (эмодзи + цены в звёздах)
 const GIFTS = [
   { id: 1,  emoji: '❤️', name: 'Heart',      rarity: 'common',    price: 15  },
   { id: 2,  emoji: '🧸', name: 'Bear',       rarity: 'common',    price: 15  },
@@ -85,9 +83,7 @@ function saveState() {
       level: state.level,
       selectedCharacter: state.selectedCharacter,
     }));
-  } catch (e) {
-    console.warn('Save failed:', e);
-  }
+  } catch (e) { console.warn('Save failed:', e); }
 }
 
 function loadState() {
@@ -104,9 +100,7 @@ function loadState() {
 }
 
 // ========== XP / LEVEL ==========
-function xpForLevel(level) {
-  return Math.floor(100 * Math.pow(1.4, level - 1));
-}
+function xpForLevel(level) { return Math.floor(100 * Math.pow(1.4, level - 1)); }
 
 function updatePlayerStats() {
   if (playerLevelEl) playerLevelEl.textContent = state.level;
@@ -123,23 +117,24 @@ function addXP(amount) {
   }
   updatePlayerStats();
   if (leveledUp) {
-    showLevelUpModal();
-    renderCharacters(); // обновить список персонажей
+    toast(`🎉 Уровень ${state.level}!`);
+    const unlocked = CHARACTERS.find(c => c.levelReq === state.level);
+    if (unlocked) setTimeout(() => toast(`🔓 Открыт персонаж: ${unlocked.emoji} ${unlocked.name}`), 800);
+    renderCharacters();
   }
   updateBalance();
 }
 
-function showLevelUpModal() {
-  toast(`🎉 Уровень ${state.level}!`, false);
-  const unlocked = CHARACTERS.find(c => c.levelReq === state.level);
-  if (unlocked) {
-    setTimeout(() => toast(`🔓 Открыт персонаж: ${unlocked.emoji} ${unlocked.name}`), 800);
-  }
-}
-
 // ========== BALANCE ==========
 function updateBalance() {
+  const old = balanceEl.textContent;
   balanceEl.textContent = state.balance;
+  if (old !== String(state.balance)) {
+    const parent = balanceEl.parentElement;
+    parent.classList.remove('changed');
+    void parent.offsetWidth;
+    parent.classList.add('changed');
+  }
   saveState();
 }
 
@@ -356,143 +351,4 @@ function cashout() {
 crashActionBtn.addEventListener('click', () => {
   if (crashActionBtn.disabled) return;
   if (state.gameState === 'running') cashout();
-  else startCrash();
-});
-
-// ========== GIFTS ==========
-function renderGifts() {
-  giftGrid.innerHTML = '';
-  GIFTS.forEach((g) => {
-    const owned = state.ownedGifts.has(g.id);
-    const div = document.createElement('div');
-    div.className = `gift-card rarity-${g.rarity} ${owned ? 'owned' : ''}`;
-    div.innerHTML = `
-      <span class="gift-emoji">${g.emoji}</span>
-      <div class="gift-name">${g.name}</div>
-      <div class="gift-price">${owned ? 'В коллекции' : `⭐ ${g.price}`}</div>
-    `;
-    if (!owned) div.addEventListener('click', () => buyGift(g));
-    giftGrid.appendChild(div);
-  });
-}
-
-function buyGift(gift) {
-  // Цена в звёздах, но вычитаем из фишек (демо-логика)
-  if (gift.price > state.balance) { toast('Недостаточно фишек', true); return; }
-  state.balance -= gift.price;
-  updateBalance();
-  state.ownedGifts.add(gift.id);
-  saveState();
-  showGiftModal(gift);
-  renderGifts();
-  renderCollection();
-}
-
-function showGiftModal(gift) {
-  const rarityLabels = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
-  modalCard.textContent = gift.emoji;
-  modalCard.style.borderColor = gift.rarity === 'legendary' ? '#ffd700' : '#00f0ff';
-  modalTitle.textContent = gift.name;
-  modalRarity.textContent = rarityLabels[gift.rarity];
-  modal.classList.remove('hidden');
-  if (tg) tg.HapticFeedback?.notificationOccurred('success');
-}
-
-$('modalClose').addEventListener('click', () => modal.classList.add('hidden'));
-modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
-
-function renderCollection() {
-  collectionGrid.innerHTML = '';
-  const owned = GIFTS.filter(g => state.ownedGifts.has(g.id));
-  collectionCount.textContent = `${owned.length} / ${GIFTS.length} собрано`;
-  if (owned.length === 0) {
-    collectionGrid.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;text-align:center;padding:32px 0;">Коллекция пуста.</p>';
-    return;
-  }
-  owned.forEach((g) => {
-    const div = document.createElement('div');
-    div.className = `gift-card rarity-${g.rarity}`;
-    div.innerHTML = `
-      <span class="gift-emoji">${g.emoji}</span>
-      <div class="gift-name">${g.name}</div>
-      <div class="gift-price">${g.rarity}</div>
-    `;
-    collectionGrid.appendChild(div);
-  });
-}
-
-// ========== CHARACTERS TAB ==========
-function renderCharacters() {
-  const container = $('characterGrid');
-  if (!container) return;
-  container.innerHTML = '';
-  CHARACTERS.forEach((c) => {
-    const unlocked = state.level >= c.levelReq;
-    const selected = state.selectedCharacter === c.id;
-    const div = document.createElement('div');
-    div.className = `gift-card rarity-${unlocked ? 'rare' : 'common'} ${selected ? 'owned' : ''}`;
-    div.style.opacity = unlocked ? '1' : '0.4';
-    div.innerHTML = `
-      <span class="gift-emoji">${c.emoji}</span>
-      <div class="gift-name">${c.name}</div>
-      <div class="gift-price">${unlocked ? (selected ? 'Выбран' : 'Выбрать') : `Ур. ${c.levelReq}`}</div>
-    `;
-    if (unlocked && !selected) {
-      div.addEventListener('click', () => {
-        state.selectedCharacter = c.id;
-        saveState();
-        renderCharacters();
-        toast(`Выбран ${c.name}`);
-      });
-    }
-    container.appendChild(div);
-  });
-}
-
-// ========== ADMIN PANEL (демо) ==========
-function adminAddChips() {
-  state.balance += 10000;
-  updateBalance();
-  toast('+10000 🪙');
-}
-
-function adminReset() {
-  state.balance = 1000;
-  state.xp = 0;
-  state.level = 1;
-  state.bet = 100;
-  state.ownedGifts = new Set();
-  state.selectedCharacter = 'default';
-  state.gameState = 'idle';
-  cancelAnimationFrame(animFrame);
-  betInput.value = state.bet;
-  updateBalance();
-  updatePlayerStats();
-  renderGifts();
-  renderCollection();
-  renderCharacters();
-  crashActionBtn.disabled = false;
-  crashActionBtn.textContent = 'СТАРТ';
-  crashActionBtn.classList.remove('cashout');
-  multiplierEl.textContent = '1.00x';
-  multiplierEl.classList.remove('crashed');
-  resetCanvas();
-  drawGraph(0, 1, false);
-  crashStatusEl.textContent = 'Сделайте ставку';
-  toast('Сброс выполнен');
-}
-
-// ========== INIT ==========
-loadState();
-updateBalance();
-updatePlayerStats();
-renderGifts();
-renderCollection();
-renderCharacters();
-resetCanvas();
-drawGraph(0, 1, false);
-
-window.addEventListener('resize', () => {
-  resetCanvas();
-  drawGraph(0, lastMultiplier, false);
-});
+  else
