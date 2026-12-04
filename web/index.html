@@ -1,78 +1,125 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#090b16">
-  <title>Lucky — Mini App</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Lucky — Demo Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">L</div><div><div class="brand-name">LUCKY<span>.</span></div><div class="brand-caption">PLAY • COLLECT • WIN</div></div></div>
-      <div class="wallet"><span>🪙</span><strong id="balance">1000</strong></div>
-    </header>
+    <div id="app">
+        <header class="header">
+            <div class="logo">LUC<span>KY</span></div>
+            <div class="balance">
+                <span class="coin">🪙</span>
+                <span id="balance">1000</span>
+            </div>
+        </header>
 
-    <main>
-      <section id="tab-crash" class="tab-content active">
-        <div class="section-heading"><div><p class="eyebrow">LIVE MULTIPLAYER</p><h1>Crash <span>Zone</span></h1></div><div class="live-pill"><i></i> LIVE</div></div>
-        <div class="game-panel">
-          <div class="game-topline"><span>ROUND #<b>LIVE</b></span><span class="game-status" id="crashStatus">Сделайте ставку</span></div>
-          <div class="multiplier-wrap"><div id="multiplier" class="multiplier">1.00x</div><div class="multiplier-caption">ТЕКУЩИЙ МНОЖИТЕЛЬ</div></div>
-          <canvas id="crashCanvas" aria-label="График игры Crash"></canvas>
-          <div class="bet-controls"><button id="betMinus" class="step-btn" aria-label="Уменьшить ставку">−</button><div class="bet-input-wrap"><label for="betAmount">ВАША СТАВКА</label><input id="betAmount" type="number" min="10" step="10" value="100" inputmode="numeric"></div><button id="betPlus" class="step-btn" aria-label="Увеличить ставку">+</button></div>
-          <div class="quick-bets"><button data-bet="50">50</button><button data-bet="100">100</button><button data-bet="250">250</button><button data-bet="500">500</button></div>
-          <button id="crashAction" class="main-action">НАЧАТЬ ИГРУ</button>
-          <p class="fair-note">Демо-режим • виртуальные фишки не имеют денежной стоимости</p>
+        <nav class="tabs" style="flex-wrap: wrap;">
+            <button class="tab active" data-tab="crash">Краш</button>
+            <button class="tab" data-tab="gifts">Подарки</button>
+            <button class="tab" data-tab="collection">Коллекция</button>
+            <button class="tab" data-tab="characters">Персонажи</button>
+            <button class="tab" data-tab="bonus">Бонусы</button>
+            <button class="tab" data-tab="tasks">Задания</button>
+            <button class="tab" data-tab="top">Топ</button>
+        </nav>
+
+        <section id="tab-crash" class="tab-content active">
+            <div class="crash-screen">
+                <canvas id="crashCanvas"></canvas>
+                <div class="multiplier" id="multiplier">1.00x</div>
+                <div class="crash-status" id="crashStatus">Сделайте ставку</div>
+            </div>
+
+            <div class="online-feed-container">
+                <h3 style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">Онлайн-события</h3>
+                <div id="onlineFeed" class="online-feed">
+                    <div class="online-event">Ожидание других игроков...</div>
+                </div>
+            </div>
+
+            <div class="crash-controls">
+                <div class="bet-row">
+                    <label>Ставка</label>
+                    <div class="bet-input">
+                        <button id="betMinus">−</button>
+                        <input id="betAmount" type="number" value="100" min="10" step="10" />
+                        <button id="betPlus">+</button>
+                    </div>
+                </div>
+                <div class="quick-bets">
+                    <button data-bet="50">50</button>
+                    <button data-bet="100">100</button>
+                    <button data-bet="500">500</button>
+                    <button data-bet="1000">1000</button>
+                </div>
+                <button id="crashAction" class="btn-primary">СТАРТ</button>
+            </div>
+        </section>
+
+        <section id="tab-gifts" class="tab-content">
+            <h2 class="section-title">Telegram-Подарки (стиль)</h2>
+            <p class="section-sub">Косметика. Не реальные NFT, не блокчейн.</p>
+            <div class="gift-grid" id="giftGrid"></div>
+        </section>
+
+        <section id="tab-collection" class="tab-content">
+            <h2 class="section-title">Моя коллекция</h2>
+            <p class="section-sub" id="collectionCount">0 / 11 собрано</p>
+            <div class="gift-grid" id="collectionGrid"></div>
+        </section>
+
+        <section id="tab-characters" class="tab-content">
+            <h2 class="section-title">Персонажи</h2>
+            <p class="section-sub">Уровень: <span id="playerLevel">1</span> · XP: <span id="playerXP">0</span></p>
+            <div class="gift-grid" id="characterGrid"></div>
+        </section>
+
+        <section id="tab-bonus" class="tab-content">
+            <h2 class="section-title">Ежедневный бонус</h2>
+            <p class="section-sub">День <span id="streakDay">1</span> · Стрик: <span id="streakCount">0</span> дней</p>
+            <div class="gift-grid" id="dailyBonusGrid" style="grid-template-columns: repeat(4, 1fr);"></div>
+
+            <div style="margin-top: 24px; text-align: center;">
+                <h3 class="section-title">Сундук</h3>
+                <p class="section-sub" id="chestTimer">Доступен!</p>
+                <button class="btn-primary" id="chestBtn" style="width: 200px; margin: 0 auto;">Открыть 🎁</button>
+            </div>
+        </section>
+
+        <section id="tab-tasks" class="tab-content">
+            <h2 class="section-title">Ежедневные задания</h2>
+            <p class="section-sub">Обновляются каждые 24 часа</p>
+            <div class="gift-grid" id="tasksGrid" style="grid-template-columns: 1fr;"></div>
+
+            <h2 class="section-title" style="margin-top: 24px;">Достижения</h2>
+            <div class="gift-grid" id="achievementsGrid" style="grid-template-columns: 1fr;"></div>
+        </section>
+
+        <section id="tab-top" class="tab-content">
+            <h2 class="section-title">Топ игроков</h2>
+            <p class="section-sub">Глобальный рейтинг по балансу</p>
+            <div class="gift-grid" id="topGrid" style="grid-template-columns: 1fr;"></div>
+        </section>
+
+        <div id="toast" class="toast"></div>
+
+        <div id="modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-card" id="modalCard"></div>
+                <h3 id="modalTitle"></h3>
+                <p id="modalRarity"></p>
+                <button id="modalClose" class="btn-primary">Забрать</button>
+            </div>
         </div>
-        <div class="section-heading compact"><div><p class="eyebrow">COMMUNITY</p><h2>События игроков</h2></div><span class="subtle">Последние 60 сек.</span></div>
-        <div id="onlineFeed" class="feed"><div class="empty-state">Ожидание событий игроков…</div></div>
-      </section>
-
-      <section id="tab-arena" class="tab-content">
-        <div class="section-heading"><div><p class="eyebrow">SEASON 2026</p><h1>Lucky <span>Arena</span></h1></div><div class="season-badge">S1 / 2026</div></div>
-        <div class="hero-banner"><div class="hero-glow"></div><div class="hero-copy"><span class="hero-kicker">ТВОЙ ШАНС НА БОНУС</span><h2>Крути удачу.<br><em>Забирай награды.</em></h2><p>Ежедневные активности и коллекционные призы</p></div><div class="hero-icon">🎡</div></div>
-        <div class="spin-card"><div class="spin-emblem">🎡</div><div class="spin-copy"><h3>Lucky Spin</h3><p id="arenaSpinStatus">Проверяем доступность…</p><div id="arenaSpinResult" class="spin-result">Твоя бесплатная попытка</div></div><button id="arenaSpin" class="spin-button">КРУТИТЬ</button></div>
-        <div class="section-heading compact"><div><p class="eyebrow">DAILY STREAK</p><h2>Бонус за вход</h2></div><div class="streak-pill">🔥 <b id="streakCount">0</b> дней · день <b id="streakDay">1</b></div></div>
-        <div class="bonus-grid" id="dailyBonusGrid"></div>
-        <div class="chest-card"><div class="chest-icon">🎁</div><div class="chest-copy"><h3>Секретный сундук</h3><p id="chestTimer">Загрузка таймера…</p></div><button id="chestBtn" class="secondary-button">Открыть</button></div>
-        <div class="section-heading compact"><div><p class="eyebrow">QUESTS</p><h2>Миссии дня</h2></div></div>
-        <div id="tasksGrid" class="stack-list"></div>
-        <div class="section-heading compact"><div><p class="eyebrow">ACHIEVEMENTS</p><h2>Достижения</h2></div></div>
-        <div id="achievementsGrid" class="stack-list"></div>
-      </section>
-
-      <section id="tab-collect" class="tab-content">
-        <div class="section-heading"><div><p class="eyebrow">DIGITAL TREASURES</p><h1>Коллекция <span>Gift</span></h1></div><div class="collection-counter" id="collectionCount">0 / 11 собрано</div></div>
-        <div class="feature-strip"><span>💎</span><div><b>Собирай редкости</b><small>Открывай новые предметы за игровые фишки</small></div></div>
-        <h2 class="subheading">Магазин подарков</h2><div id="giftGrid" class="gift-grid"></div>
-        <h2 class="subheading">Моя коллекция</h2><div id="collectionGrid" class="gift-grid"></div>
-      </section>
-
-      <section id="tab-profile" class="tab-content">
-        <div class="section-heading"><div><p class="eyebrow">PLAYER IDENTITY</p><h1>Мой <span>профиль</span></h1></div><div class="profile-avatar">👤</div></div>
-        <div class="profile-card"><div class="profile-avatar large">🦊</div><div class="profile-name" id="profileName">Игрок Lucky</div><div class="level-chip">УРОВЕНЬ <b id="playerLevel">1</b></div><div class="xp-track"><div class="xp-track-fill"></div></div><div class="xp-label">XP: <span id="playerXP">0 / 100</span></div></div>
-        <h2 class="subheading">Персонажи</h2><div id="characterGrid" class="gift-grid"></div>
-        <div class="section-heading compact"><div><p class="eyebrow">GLOBAL RANKING</p><h2>Топ игроков</h2></div><span class="subtle">TOP 10</span></div><div id="topGrid" class="stack-list"><div class="empty-state">Подключи Firebase для онлайн-рейтинга.</div></div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Основная навигация">
-      <button class="tab active" data-tab="crash"><span>🚀</span><small>Crash</small></button>
-      <button class="tab" data-tab="arena"><span>⚡</span><small>Arena</small></button>
-      <button class="tab" data-tab="collect"><span>🎁</span><small>Подарки</small></button>
-      <button class="tab" data-tab="profile"><span>👤</span><small>Профиль</small></button>
-    </nav>
-  </div>
-  <div id="toast" class="toast"></div>
-  <div id="modal" class="modal hidden"><div class="modal-content"><button id="modalClose" class="modal-close" aria-label="Закрыть">×</button><div id="modalCard" class="modal-gift">🎁</div><h3 id="modalTitle">Подарок</h3><p id="modalRarity" class="modal-rarity">Редкий</p><p class="modal-hint">Добавлено в твою коллекцию</p></div></div>
-  <script src="app.js"></script>
+    </div>
+    <script src="app.js"></script>
 </body>
 </html>
