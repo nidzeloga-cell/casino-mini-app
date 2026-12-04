@@ -22,7 +22,6 @@
       <button class="tab" data-tab="gifts">Подарки</button>
       <button class="tab" data-tab="collection">Коллекция</button>
       <button class="tab" data-tab="characters">Персонажи</button>
-      <button class="tab" data-tab="admin">⚙️</button>
     </nav>
 
     <section id="tab-crash" class="tab-content active">
@@ -66,15 +65,6 @@
       <h2 class="section-title">Персонажи</h2>
       <p class="section-sub">Уровень: <span id="playerLevel">1</span> · XP: <span id="playerXP">0</span></p>
       <div class="gift-grid" id="characterGrid"></div>
-    </section>
-
-    <section id="tab-admin" class="tab-content">
-      <h2 class="section-title">Админ-панель (демо)</h2>
-      <p class="section-sub" style="color:var(--danger);">Это демо. В реальном проекте нужен сервер.</p>
-      <div id="adminPanel" style="display:block;">
-        <button class="btn-primary" onclick="adminAddChips()" style="margin-bottom:12px;">+10 000 фишек</button>
-        <button class="btn-primary" onclick="adminReset()" style="background:linear-gradient(135deg,#ff3355,#aa0044);">Сбросить всё</button>
-      </div>
     </section>
 
     <div id="toast" class="toast"></div>
